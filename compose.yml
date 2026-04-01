@@ -1,0 +1,47 @@
+services:
+  nginx:
+    image: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/html:/usr/share/nginx/html
+    networks:
+      - front_net
+  whoami:
+    image: containous/whoami
+    ports:
+      - "8081:80"
+    networks:
+      - front_net
+      - back_net
+  dozzle:
+    image: amir20/dozzle
+    ports:
+      - "8082:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - front_net
+  uptime-kuma:
+    image: louislam/uptime-kuma
+    ports:
+      - "8083:3001"
+    environment:
+      - HOST=0.0.0.0
+    volumes:
+      - ./uptime-kuma/data:/app/data
+    networks:
+      - front_net
+      - back_net
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis/data:/data
+    networks:
+      - back_net
+networks:
+  front_net:
+  back_net:
